@@ -1,17 +1,18 @@
 package main
 
+import (
+	"Mit-6.824/src/mr"
+	"fmt"
+	"sort"
+	"strings"
+	"unicode"
+)
+
 //
 // an indexing application "plugin" for MapReduce.
 //
 // go build -buildmode=plugin indexer.go
 //
-
-import "fmt"
-import "../mr"
-
-import "strings"
-import "unicode"
-import "sort"
 
 // The mapping function is called once for each piece of the input.
 // In this framework, the key is the name of the file that is being processed,

@@ -11,11 +11,11 @@ import (
 )
 
 const (
-	TaskStatusReady   = 0
-	TaskStatusQueue   = 1
-	TaskStatusRunning = 2
-	TaskStatusFinish  = 3
-	TaskStatusErr     = 4
+	TaskStatusReady = iota
+	TaskStatusQueue
+	TaskStatusRunning
+	TaskStatusFinish
+	TaskStatusErr
 )
 
 const (
@@ -31,17 +31,17 @@ type TaskStat struct {
 
 type Master struct {
 	// Your definitions here.
-	files     []string
-	nReduce   int
-	taskPhase TaskPhase
-	taskStats []TaskStat
-	mu        sync.Mutex
-	done      bool
-	workerSeq int
-	taskCh    chan Task
+	files     []string   // 输入的 文件名列表
+	nReduce   int        // reduce 的数量
+	taskPhase TaskPhase  // 当前的阶段
+	taskStats []TaskStat // 任务状态
+	mu        sync.Mutex // 分布式互斥锁
+	done      bool       // 任务是否完成
+	workerSeq int        // worker 编号
+	taskCh    chan *Task // 任务队列
 }
 
-func (m *Master) getTask(taskSeq int) Task {
+func (m *Master) getTask(taskSeq int) *Task {
 	task := Task{
 		FileName: "",
 		NReduce:  m.nReduce,
@@ -54,7 +54,7 @@ func (m *Master) getTask(taskSeq int) Task {
 	if task.Phase == MapPhase {
 		task.FileName = m.files[taskSeq]
 	}
-	return task
+	return &task
 }
 
 func (m *Master) schedule() {
@@ -124,10 +124,10 @@ func (m *Master) regTask(args *TaskArgs, task *Task) {
 // Your code here -- RPC handlers for the worker to call.
 func (m *Master) GetOneTask(args *TaskArgs, reply *TaskReply) error {
 	task := <-m.taskCh
-	reply.Task = &task
+	reply.Task = task
 
 	if task.Alive {
-		m.regTask(args, &task)
+		m.regTask(args, task)
 	}
 	DPrintf("in get one Task, args:%+v, reply:%+v", args, reply)
 	return nil
@@ -161,9 +161,7 @@ func (m *Master) RegWorker(args *RegisterArgs, reply *RegisterReply) error {
 	return nil
 }
 
-//
 // start a thread that listens for RPCs from worker.go
-//
 func (m *Master) server() {
 	rpc.Register(m)
 	rpc.HandleHTTP()
@@ -177,10 +175,8 @@ func (m *Master) server() {
 	go http.Serve(l, nil)
 }
 
-//
 // main/mrmaster.go calls Done() periodically to find out
 // if the entire job has finished.
-//
 func (m *Master) Done() bool {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -195,18 +191,16 @@ func (m *Master) tickSchedule() {
 	}
 }
 
-//
 // create a Master.
-//
 func MakeMaster(files []string, nReduce int) *Master {
 	m := Master{}
 	m.mu = sync.Mutex{}
 	m.nReduce = nReduce
 	m.files = files
 	if nReduce > len(files) {
-		m.taskCh = make(chan Task, nReduce)
+		m.taskCh = make(chan *Task, nReduce)
 	} else {
-		m.taskCh = make(chan Task, len(m.files))
+		m.taskCh = make(chan *Task, len(m.files))
 	}
 
 	m.initMapTask()

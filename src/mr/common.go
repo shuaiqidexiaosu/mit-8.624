@@ -5,7 +5,14 @@ import (
 	"log"
 )
 
-type TaskPhase int
+type (
+	TaskPhase int
+)
+
+type KeyValue struct {
+	Key   string
+	Value string
+}
 
 const (
 	MapPhase    TaskPhase = 0
@@ -20,12 +27,12 @@ func DPrintf(format string, v ...interface{}) {
 }
 
 type Task struct {
-	FileName      string
-	NReduce       int
-	NMaps         int
-	Seq           int
-	Phase         TaskPhase
-	Alive         bool	// worker should exit when alive is false
+	FileName string
+	NReduce  int
+	NMaps    int
+	Seq      int
+	Phase    TaskPhase
+	Alive    bool // worker should exit when alive is false
 }
 
 func reduceName(mapIdx, reduceIdx int) string {

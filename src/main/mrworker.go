@@ -1,20 +1,23 @@
 package main
 
+import (
+	"Mit-6.824/src/configs"
+	"Mit-6.824/src/mr"
+	"fmt"
+	"log"
+	"os"
+	"plugin"
+)
+
 //
 // start a worker process, which is implemented
 // in ../mr/worker.go. typically there will be
 // multiple worker processes, talking to one master.
 //
-// go run mrworker.go wc.so
+// go run mrworker.go wc.go
 //
 // Please do not change this file.
 //
-
-import "../mr"
-import "plugin"
-import "os"
-import "fmt"
-import "log"
 
 func main() {
 	if len(os.Args) != 2 {
@@ -27,11 +30,9 @@ func main() {
 	mr.Worker(mapf, reducef)
 }
 
-//
 // load the application Map and Reduce functions
 // from a plugin file, e.g. ../mrapps/wc.so
-//
-func loadPlugin(filename string) (func(string, string) []mr.KeyValue, func(string, []string) string) {
+func loadPlugin(filename string) (configs.MapFunc, configs.ReduceFunc) {
 	p, err := plugin.Open(filename)
 	if err != nil {
 		log.Fatalf("cannot load plugin %v", filename)
@@ -40,12 +41,12 @@ func loadPlugin(filename string) (func(string, string) []mr.KeyValue, func(strin
 	if err != nil {
 		log.Fatalf("cannot find Map in %v", filename)
 	}
-	mapf := xmapf.(func(string, string) []mr.KeyValue)
+	mapf := xmapf.(configs.MapFunc)
 	xreducef, err := p.Lookup("Reduce")
 	if err != nil {
 		log.Fatalf("cannot find Reduce in %v", filename)
 	}
-	reducef := xreducef.(func(string, []string) string)
+	reducef := xreducef.(configs.ReduceFunc)
 
 	return mapf, reducef
 }

@@ -6,7 +6,11 @@ package mr
 // remember to capitalize all names.
 //
 
-import "os"
+import (
+	"os"
+	"path/filepath"
+	"runtime"
+)
 import "strconv"
 
 //
@@ -54,7 +58,12 @@ type RegisterReply struct {
 // Can't use the current directory since
 // Athena AFS doesn't support UNIX-domain sockets.
 func masterSock() string {
-	s := "/var/tmp/824-mr-"
-	s += strconv.Itoa(os.Getuid())
-	return s
+	var dir string
+	if runtime.GOOS == "windows" {
+		dir = os.TempDir()
+	} else {
+		dir = "/var/tmp/"
+	}
+	filename := "824-mr-" + strconv.Itoa(os.Getuid())
+	return filepath.Join(dir, filename)
 }

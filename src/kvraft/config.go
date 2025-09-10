@@ -1,7 +1,10 @@
 package kvraft
 
-import "labrpc"
-import "testing"
+import (
+	"Mit-6.824/src/labrpc"
+	"Mit-6.824/src/raft"
+	"testing"
+)
 import "os"
 
 // import "log"
@@ -11,7 +14,6 @@ import "math/rand"
 import "encoding/base64"
 import "sync"
 import "runtime"
-import "raft"
 import "fmt"
 import "time"
 import "sync/atomic"

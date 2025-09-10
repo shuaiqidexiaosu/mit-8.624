@@ -14,15 +14,9 @@ import (
 //
 // Map functions return a slice of KeyValue.
 //
-type KeyValue struct {
-	Key   string
-	Value string
-}
 
-//
 // use ihash(key) % NReduce to choose the reduce
 // Task number for each KeyValue emitted by Map.
-//
 func ihash(key string) int {
 	h := fnv.New32a()
 	h.Write([]byte(key))
@@ -183,11 +177,9 @@ func (w *worker) register() {
 	w.id = reply.WorkerId
 }
 
-//
 // send an RPC request to the master, wait for the response.
 // usually returns true.
 // returns false if something goes wrong.
-//
 func call(rpcname string, args interface{}, reply interface{}) bool {
 	// c, err := rpc.DialHTTP("tcp", "127.0.0.1"+":1234")
 	sockname := masterSock()

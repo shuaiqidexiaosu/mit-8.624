@@ -9,10 +9,12 @@ package main
 // Please do not change this file.
 //
 
-import "../mr"
-import "time"
-import "os"
-import "fmt"
+import (
+	"Mit-6.824/src/mr"
+	"fmt"
+	"os"
+	"time"
+)
 
 func main() {
 	if len(os.Args) < 2 {
@@ -22,8 +24,10 @@ func main() {
 
 	m := mr.MakeMaster(os.Args[1:], 10)
 	for m.Done() == false {
+		fmt.Printf("Doing work %t \n", m.Done())
 		time.Sleep(time.Second)
 	}
 
+	fmt.Println("Master done")
 	time.Sleep(time.Second)
 }
